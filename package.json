@@ -1,0 +1,17 @@
+{
+  "name": "llm-record-generator",
+  "private": true,
+  "version": "1.0.0",
+  "description": "A full-stack app that lets users send prompts to an LLM and manage the generated records (view, edit, delete).",
+  "scripts": {
+    "install:all": "cd backend && npm install && cd ../frontend && npm install",
+    "db:migrate": "cd backend && npm run db:migrate",
+    "dev": "concurrently -n backend,frontend -c blue,green \"cd backend && npm run dev\" \"cd frontend && npm run dev\"",
+    "test": "cd backend && npm test && cd ../frontend && npm test",
+    "setup": "npm install && npm run install:all && npm run db:migrate"
+  },
+
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
