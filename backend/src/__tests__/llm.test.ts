@@ -1,25 +1,5 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-
-// vi.hoisted guarantees mockCreate is available inside the vi.mock factory below,
-// since vi.mock is hoisted before imports but needs to reference this value.
-const { mockCreate } = vi.hoisted(() => ({
-  mockCreate: vi.fn(),
-}));
-
-// The mock must be a class, not a plain object — Vitest 4 requires the mock of a
-// class constructor to be a valid `new` target, otherwise it warns and may misbehave.
-vi.mock("openai", () => ({
-  default: class MockOpenAI {
-    chat = {
-      completions: {
-        create: mockCreate,
-      },
-    };
-  },
-}));
-
-// Import after vi.mock — Vitest hoists vi.mock above all imports, so by the time
-// llm.ts is evaluated the OpenAI constructor is already the mock above.
+import { describe, it, expect, spyOn, beforeEach } from "bun:test";
+import { mockCreate } from "./llm-mock-preload.js";
 import { queryLLM } from "../llm.js";
 
 function makeCompletion(content: string | null) {
@@ -32,7 +12,7 @@ function makeCompletion(content: string | null) {
 describe("queryLLM parser", () => {
   beforeEach(() => {
     mockCreate.mockReset();
-    vi.spyOn(console, "error").mockImplementation(() => {});
+    spyOn(console, "error").mockImplementation(() => {});
   });
 
   it("parses a valid JSON array into records", async () => {

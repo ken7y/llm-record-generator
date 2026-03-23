@@ -5,16 +5,18 @@ import { env } from "./env.js";
 
 const app = createApp(db, queryLLM);
 
-const server = app.listen(env.PORT, () => {
-  console.log(`Server running on http://localhost:${env.PORT}`);
-});
+const server = Bun.serve({ fetch: app.fetch, port: env.PORT });
 
-function shutdown(signal: string) {
+console.log(`Server running on http://localhost:${env.PORT}`);
+
+async function shutdown(signal: string) {
   console.log(`\n${signal} received, shutting down…`);
-  server.close(() => {
+  try {
+    await server.stop();
+  } finally {
     sqlite.close();
     process.exit(0);
-  });
+  }
 }
 
 process.on("SIGINT", () => shutdown("SIGINT"));

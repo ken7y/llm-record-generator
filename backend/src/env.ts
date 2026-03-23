@@ -1,5 +1,4 @@
 import { z } from "zod";
-import "dotenv/config";
 
 const DbEnvSchema = z.object({
   DATABASE_URL: z.string().default("data/sqlite.db"),

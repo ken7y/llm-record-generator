@@ -9,7 +9,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "lint": "eslint .",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "bunx tsc -b --noEmit"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.90.21",

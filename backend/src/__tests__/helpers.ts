@@ -1,8 +1,8 @@
 import path from "path";
 import { fileURLToPath } from "url";
-import Database from "better-sqlite3";
-import { drizzle } from "drizzle-orm/better-sqlite3";
-import { migrate } from "drizzle-orm/better-sqlite3/migrator";
+import { Database } from "bun:sqlite";
+import { drizzle } from "drizzle-orm/bun-sqlite";
+import { migrate } from "drizzle-orm/bun-sqlite/migrator";
 import * as schema from "../schema.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -16,7 +16,7 @@ const MIGRATIONS_FOLDER = path.resolve(__dirname, "../../drizzle");
 // Why in-memory (:memory:)?
 //   - Each call returns a completely isolated database that vanishes when the
 //     variable goes out of scope — no cleanup code needed, no leftover files.
-//   - better-sqlite3 is synchronous so :memory: is essentially instant,
+//   - bun:sqlite is synchronous so :memory: is essentially instant,
 //     making per-test DB creation cheap enough to do in beforeEach.
 //
 // Why run real migrations instead of creating tables manually?
@@ -25,9 +25,7 @@ const MIGRATIONS_FOLDER = path.resolve(__dirname, "../../drizzle");
 //     automatically without needing to update any test setup code.
 export function createTestDb() {
   const sqlite = new Database(":memory:");
-  // Match the same pragmas used in production (db.ts) so behaviour is identical
-  sqlite.pragma("journal_mode = WAL");
-  sqlite.pragma("foreign_keys = ON");
+  sqlite.run("PRAGMA foreign_keys = ON");
   const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder: MIGRATIONS_FOLDER });
   return db;
